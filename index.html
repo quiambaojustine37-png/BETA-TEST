@@ -20,19 +20,20 @@ video{ width:100%; background:#000; border-radius:14px; border:2px solid #FFD700
 .chatBox{ background:#0A1628; border:1px solid #2A4A73; border-radius:12px; padding:10px; height:130px; overflow:auto; font-size:13px; text-align:left; }
 .csBtn{ background:#fff !important; color:#0A1628 !important; border:2px solid #FFD700 !important; }
 .logoutBtn{ background:#FF3B30 !important; color:#fff !important; }
-/* WELCOME POP-UP / TOP-UP */
-#welcomePopup{ position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:9999; padding:20px; box-sizing:border-box; }
+/* WELCOME POP-UP - NAKATAGO MUNA, LALABAS LANG PAG NAKA-LOGIN NA */
+#welcomePopup{ position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.88); display:none; align-items:center; justify-content:center; z-index:9999; padding:20px; box-sizing:border-box; }
 .welcomeBox{ background:#132A4A; border:3px solid #FFD700; border-radius:22px; padding:28px 22px; text-align:center; max-width:360px; width:100%; box-shadow:0 0 30px #FFD700; }
 </style>
 </head>
 <body>
 
-<!-- WELCOME POP-UP - LALABAS AGAD PAG BUKAS NG ACCOUNT -->
+<!-- WELCOME POP-UP - NAKATAGO, PAG NAKA-LOGIN LANG LALABAS -->
 <div id="welcomePopup">
   <div class="welcomeBox">
     <div style="font-size:48px">🎥</div>
     <h1 style="color:#FFD700;margin:10px 0;font-size:28px">WELCOME TO<br>QRS ZOOM</h1>
-    <p style="color:#B0C4D8;font-size:14px;margin:10px 0">Welcome sa QRS Zoom!<br>Para magpatuloy, pindutin mo yung OKAY.</p>
+    <p id="welcomeName" style="color:#fff;font-weight:900;font-size:16px"></p>
+    <p style="color:#B0C4D8;font-size:14px;margin:10px 0">To continue click OKAY<br>para pumasok sa Video Call.</p>
     <button onclick="closeWelcome()" style="font-size:18px;padding:16px">OKAY ✅</button>
   </div>
 </div>
@@ -58,8 +59,12 @@ var firebaseConfig = { apiKey: "AIzaSyBE9H6qOhpFQrQemDj_hQvsX43EaWvHVdE", authDo
 firebase.initializeApp(firebaseConfig);
 var db = firebase.database();
 var myUser="", myName="", myStream=null, micOn=true, camOn=true;
-// WELCOME POP-UP FUNCTION
-function closeWelcome(){ document.getElementById('welcomePopup').style.display='none'; }
+// WELCOME POP-UP - PAG NAKA-LOGIN LANG
+function closeWelcome(){
+  document.getElementById('welcomePopup').style.display='none';
+  // Saka lang bubuksan yung camera pag pinindot na OKAY
+  if(!myStream) startVideo();
+}
 function logoutNow(){ if(myUser) db.ref('room_users/'+myUser).remove(); if(myStream) myStream.getTracks().forEach(t=>t.stop()); location.reload(); }
 db.ref('.info/connected').on('value', s=>{ document.getElementById('connStatus').innerText = s.val() ? "✅ Connected to Database Backend" : "❌ NOT Connected to Database Backend"; document.getElementById('connStatus').style.color = s.val() ? "#00FF88" : "#FF6B6B"; });
 function showTab(t){ document.getElementById('regForm').style.display=t==='reg'?'block':'none'; document.getElementById('loginForm').style.display=t==='login'?'block':'none'; document.getElementById('btnReg').className='tabBtn'+(t==='reg'?' active':''); document.getElementById('btnLogin').className='tabBtn'+(t==='login'?' active':''); }
@@ -67,7 +72,7 @@ function toggleCS(){ var a=document.getElementById('csArea'); a.style.display=a.
 function sendCSGuest(){ var name=document.getElementById('csName').value.trim(), msg=document.getElementById('csInput').value.trim(); if(!name){ alert("Lagay mo muna name mo!"); return; } if(!msg) return; db.ref('customer_service').push({from:name,name:name,message:msg,who:'client',time:new Date().toLocaleTimeString()}); document.getElementById('csInput').value=""; }
 function loadCS(){ db.ref('customer_service').on('value', snap=>{ var html=""; snap.forEach(c=>{ var m=c.val(); html+="<div><b>"+(m.who==='owner'?'👑 OWNER':m.name)+":</b> "+m.message+"</div>"; }); var b=document.getElementById('csChat'); b.innerHTML=html; b.scrollTop=9999; }); }
 function registerAccount(){ var name=document.getElementById('regName').value.trim(), user=document.getElementById('regUser').value.trim().toLowerCase(), pass=document.getElementById('regPass').value.trim(); var msg=document.getElementById('regMsg'), live=document.getElementById('liveStatus'); if(!name||!user||!pass){ msg.innerText="Fill up mo lahat!"; return; } db.ref('accounts/'+user).once('value', snap=>{ if(snap.exists()){ msg.innerText="May ganyang username na!"; return; } db.ref('accounts/'+user).set({name:name,username:user,password:pass,status:'pending',time:new Date().toLocaleTimeString()}).then(()=>{ msg.innerText="✅ Na-register ka na!"; live.style.display='block'; live.style.background='#FFD700'; live.style.color='#000'; live.innerText="⏳ Waiting for approval ni Owner..."; db.ref('accounts/'+user).on('value', s2=>{ var a=s2.val(); if(!a) return; if(a.status==='approved'){ live.style.background='#00FF88'; live.innerText="✅ APPROVED KA NA!"; setTimeout(()=>{ showTab('login'); document.getElementById('loginUser').value=user; },1000); } if(a.status==='denied'){ live.style.background='#FF3B30'; live.style.color='#fff'; live.innerText="❌ NA-DECLINE KA NI OWNER."; } if(a.status==='banned'){ live.style.background='#FF3B30'; live.style.color='#fff'; live.innerText="🚫 Naka-BAN ka."; } }); }); }); }
-function loginAccount(){ var user=document.getElementById('loginUser').value.trim().toLowerCase(), pass=document.getElementById('loginPass').value.trim(); db.ref('accounts/'+user).once('value', snap=>{ var acc=snap.val(); if(!acc){ document.getElementById('loginMsg').innerText="Walang ganyang account!"; return; } if(acc.password!==pass){ document.getElementById('loginMsg').innerText="Mali password!"; return; } if(acc.status==='pending'){ document.getElementById('loginMsg').innerText="⏳ Pending pa."; return; } if(acc.status==='denied'){ document.getElementById('loginMsg').innerText="❌ Na-DENY ka."; return; } if(acc.status==='banned'){ document.getElementById('loginMsg').innerText="🚫 Naka-BAN ka!"; return; } if(acc.status==='kicked'){ document.getElementById('loginMsg').innerText="Na-KICK ka!"; return; } if(acc.status==='approved'){ myUser=user; myName=acc.name; document.getElementById('userLabel').innerText=" | Logged in as: "+acc.name; document.getElementById('authBox').style.display='none'; document.getElementById('roomBox').style.display='block'; document.getElementById('roomTitle').innerText="Welcome, "+acc.name+"!"; startVideo(); listenKick(); } }); }
+function loginAccount(){ var user=document.getElementById('loginUser').value.trim().toLowerCase(), pass=document.getElementById('loginPass').value.trim(); db.ref('accounts/'+user).once('value', snap=>{ var acc=snap.val(); if(!acc){ document.getElementById('loginMsg').innerText="Walang ganyang account!"; return; } if(acc.password!==pass){ document.getElementById('loginMsg').innerText="Mali password!"; return; } if(acc.status==='pending'){ document.getElementById('loginMsg').innerText="⏳ Pending pa."; return; } if(acc.status==='denied'){ document.getElementById('loginMsg').innerText="❌ Na-DENY ka."; return; } if(acc.status==='banned'){ document.getElementById('loginMsg').innerText="🚫 Naka-BAN ka!"; return; } if(acc.status==='kicked'){ document.getElementById('loginMsg').innerText="Na-KICK ka!"; return; } if(acc.status==='approved'){ myUser=user; myName=acc.name; document.getElementById('userLabel').innerText=" | Logged in as: "+acc.name; document.getElementById('authBox').style.display='none'; document.getElementById('roomBox').style.display='block'; document.getElementById('roomTitle').innerText="Welcome, "+acc.name+"!"; // IPAPAKITA NA YUNG WELCOME POP-UP PAG NAKA-LOGIN NA document.getElementById('welcomeName').innerText="Hello, "+acc.name+"!"; document.getElementById('welcomePopup').style.display='flex'; listenKick(); } }); }
 function listenKick(){ db.ref('accounts/'+myUser).on('value', snap=>{ var a=snap.val(); if(!a) return; if(a.status==='kicked'){ alert("Na-KICK ka ni Owner!"); location.reload(); } if(a.status==='banned'){ alert("Na-BAN ka!"); location.reload(); } if(a.status==='denied'){ alert("Na-DECLINE ka!"); location.reload(); } }); }
 function startVideo(){ navigator.mediaDevices.getUserMedia({video:true,audio:true}).then(s=>{ myStream=s; var v=document.createElement('video'); v.autoplay=true; v.muted=true; v.playsInline=true; v.srcObject=s; var label=document.createElement('p'); label.innerText="YOU - "+myName; label.style.textAlign="center"; label.style.color="#FFD700"; document.getElementById('videos').appendChild(label); document.getElementById('videos').appendChild(v); db.ref('room_users/'+myUser).set({name:myName,online:true}); db.ref('room_users/'+myUser).onDisconnect().remove(); db.ref('room_users').on('value', snap=>{ var names=[]; snap.forEach(c=>{ if(c.key!==myUser) names.push(c.val().name); }); var ex=document.getElementById('othersLabel'); if(!ex){ ex=document.createElement('p'); ex.id='othersLabel'; ex.style.textAlign='center'; document.getElementById('videos').appendChild(ex); } ex.innerText = names.length ? "Kasama mo: "+names.join(", ") : "Ikaw pa lang mag-isa, hintayin mo ibang Clients."; }); }).catch(e=>{ alert("Allow mo camera/mic!"); }); }
 function toggleMic(){ micOn=!micOn; myStream.getAudioTracks().forEach(t=>t.enabled=micOn); document.getElementById('micBtn').innerText=micOn?"MUTE MIC":"UNMUTE MIC"; }
