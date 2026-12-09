@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QRS ZOOM - CLIENT</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<style>
+body{ background:#0A1628 !important; color:#fff; font-family:Arial; margin:0; }
+.hd{ background:linear-gradient(90deg,#0A1628,#1E3A5F,#FFD700) !important; color:#fff; padding:18px; text-align:center; font-size:26px; font-weight:900; border-bottom:3px solid #FFD700; }
+.card{ background:#132A4A !important; border:1px solid #FFD700 !important; border-radius:18px !important; padding:18px; margin:14px; color:#fff !important; }
+.card h3{ color:#FFD700; margin-top:0; }
+input{ width:100%; padding:13px; margin:7px 0; border-radius:12px; border:2px solid #2A4A73; background:#0A1628; color:#fff; box-sizing:border-box; }
+button{ width:100%; padding:13px; border:none; border-radius:12px; background:linear-gradient(90deg,#FFD700,#FFA500); color:#0A1628; font-weight:900; margin:6px 0; cursor:pointer; }
+.tabBtn{ width:48%; display:inline-block; }
+.tabBtn.active{ background:#fff !important; }
+#regMsg{ display:none; }
+#liveStatus{ display:none; border-radius:12px; padding:14px; margin-top:10px; text-align:center; font-weight:900; }
+</style>
+</head>
+<body>
+<div class="hd">QRS ZOOM - CLIENT</div>
+<div id="authBox" class="card">
+  <div style="text-align:center">
+    <button class="tabBtn active" id="btnReg" onclick="showTab('reg')">REGISTER</button>
+    <button class="tabBtn" id="btnLogin" onclick="showTab('login')">LOGIN</button>
+  </div>
+  <p id="connStatus" style="font-size:12px;color:#FFD700;text-align:center">Checking connection...</p>
+  <div id="regForm">
+    <h3>Create Account</h3>
+    <input id="regName" placeholder="Full Name mo">
+    <input id="regUser" placeholder="Username">
+    <input id="regPass" type="password" placeholder="Password">
+    <button onclick="registerAccount()">REGISTER</button>
+    <p id="regMsg" style="color:#00FF88;font-size:13px;text-align:center"></p>
+    <!-- LIVE STATUS - DITO LALABAS YUNG DECLINE / APPROVE NG LIVE -->
+    <div id="liveStatus"></div>
+  </div>
+  <div id="loginForm" style="display:none">
+    <h3>Login Account</h3>
+    <input id="loginUser" placeholder="Username mo">
+    <input id="loginPass" type="password" placeholder="Password mo">
+    <button onclick="loginAccount()">LOGIN</button>
+    <p id="loginMsg" style="color:#FF6B6B;font-size:13px"></p>
+  </div>
+</div>
+<div id="roomBox" style="display:none">
+  <h3 id="roomTitle" style="text-align:center;color:#FFD700"></h3>
+  <p style="text-align:center">Welcome! Naka-pasok ka na.</p>
+  <video id="myVideo" autoplay muted playsinline style="width:calc(100% - 28px);margin:0 14px;background:#000;border-radius:18px;border:2px solid #FFD700"></video>
+  <div style="padding:14px"><button onclick="location.reload()" style="background:#FF3B30;color:#fff">Logout</button></div>
+</div>
+<script>
+var firebaseConfig = {
+  apiKey: "AIzaSyBE9H6qOhpFQrQemDj_hQvsX43EaWvHVdE",
+  authDomain: "qrs-zoom.firebaseapp.com",
+  databaseURL: "https://qrs-zoom-default-rtdb.firebaseio.com",
+  projectId: "qrs-zoom",
+  storageBucket: "qrs-zoom.firebasestorage.app",
+  messagingSenderId: "344528298051",
+  appId: "1:344528298051:web:f3a4ee229228ea6967f4f6"
+};
+firebase.initializeApp(firebaseConfig);
+var db = firebase.database();
+var myRegUser = "";
+db.ref('.info/connected').on('value', function(snap){
+  var ok = snap.val() === true;
+  document.getElementById('connStatus').innerText = ok ? "✅ Connected to Firebase" : "❌ NOT Connected";
+  document.getElementById('connStatus').style.color = ok ? "#00FF88" : "#FF6B6B";
+});
+function showTab(tab){
+  document.getElementById('regForm').style.display = tab==='reg' ? 'block' : 'none';
+  document.getElementById('loginForm').style.display = tab==='login' ? 'block' : 'none';
+  document.getElementById('btnReg').className = 'tabBtn' + (tab==='reg' ? ' active' : '');
+  document.getElementById('btnLogin').className = 'tabBtn' + (tab==='login' ? ' active' : '');
+}
+function registerAccount(){
+  var name = document.getElementById('regName').value.trim();
+  var user = document.getElementById('regUser').value.trim().toLowerCase();
+  var pass = document.getElementById('regPass').value.trim();
+  var msg = document.getElementById('regMsg');
+  var live = document.getElementById('liveStatus');
+  if(!name || !user || !pass){ msg.style.display='block'; msg.innerText = "Fill up mo lahat!"; msg.style.color="#FF6B6B"; return; }
+  msg.style.display='block'; msg.innerText = "Nagse-save..."; msg.style.color="#FFD700";
+  myRegUser = user;
+  db.ref('accounts/' + user).once('value', function(snap){
+    if(snap.exists()){ msg.innerText = "May ganyang username na!"; msg.style.color="#FF6B6B"; return; }
+    db.ref('accounts/' + user).set({name:name, username:user, password:pass, status:'pending', time:new Date().toLocaleTimeString()}).then(()=>{
+      msg.innerText = "✅ Na-register ka na!";
+      msg.style.color = "#00FF88";
+      // START LIVE LISTEN - MAKIKINIG NA SI CLIENT KAY OWNER NG LIVE
+      live.style.display='block';
+      live.style.background='#FFD700'; live.style.color='#000';
+      live.innerText = "⏳ Waiting for approval ni Owner... Wag mo i-close to, mag-a-update to ng kusa.";
+      // ITO YUNG BAGO - NAKIKINIG SI CLIENT NG LIVE KAY OWNER
+      db.ref('accounts/' + user).on('value', function(snap2){
+        var acc = snap2.val();
+        if(!acc) return;
+        if(acc.status === 'approved'){
+          live.style.background='#00FF88'; live.style.color='#000';
+          live.innerText = "✅ APPROVED KA NA! Pwede ka na mag-login. Pindot mo LOGIN sa taas.";
+          // Auto-lipat sa LOGIN tab after 1 sec
+          setTimeout(function(){ showTab('login'); document.getElementById('loginUser').value = user; }, 1500);
+        }
+        if(acc.status === 'denied'){
+          live.style.background='#FF3B30'; live.style.color='#fff';
+          live.innerText = "❌ NA-DECLINE YUNG REGISTRATION MO NI OWNER. Hindi ka na-approve.";
+        }
+        if(acc.status === 'banned'){
+          live.style.background='#FF3B30'; live.style.color='#fff';
+          live.innerText = "🚫 Naka-BAN ka ni Owner.";
+        }
+      });
+    });
+  });
+}
+function loginAccount(){
+  var user = document.getElementById('loginUser').value.trim().toLowerCase();
+  var pass = document.getElementById('loginPass').value.trim();
+  if(!user || !pass){ document.getElementById('loginMsg').innerText = "Fill up mo lahat!"; return; }
+  db.ref('accounts/' + user).once('value', function(snap){
+    var acc = snap.val();
+    if(!acc){ document.getElementById('loginMsg').innerText = "Walang ganyang account! Mag-register ka muna."; return; }
+    if(acc.password !== pass){ document.getElementById('loginMsg').innerText = "Mali yung password!"; return; }
+    if(acc.status === 'pending'){ document.getElementById('loginMsg').innerText = "⏳ Naka-pending pa! Hintayin mo i-approve ni Owner."; return; }
+    if(acc.status === 'denied'){ document.getElementById('loginMsg').innerText = "❌ Na-DENY ka ni Owner."; return; }
+    if(acc.status === 'banned'){ document.getElementById('loginMsg').innerText = "🚫 Naka-BAN ka!"; return; }
+    if(acc.status === 'approved'){
+      document.getElementById('authBox').style.display='none';
+      document.getElementById('roomBox').style.display='block';
+      document.getElementById('roomTitle').innerText = "Welcome, " + acc.name + "!";
+      navigator.mediaDevices.getUserMedia({video:true,audio:true}).then(s=>{ document.getElementById('myVideo').srcObject = s; });
+    }
+  });
+}
+</script>
+</body>
+</html>
