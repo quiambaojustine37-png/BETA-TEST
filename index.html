@@ -7,36 +7,51 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <style>
-body{ background:#0A1628; color:#fff; font-family:Arial; margin:0; }
-.hd{ background:linear-gradient(90deg,#0A1628,#1E3A5F,#FFD700); padding:18px; text-align:center; font-size:26px; font-weight:900; border-bottom:3px solid #FFD700; }
-.topBar{ text-align:center; font-size:12px; padding:8px; background:#132A4A; border-bottom:1px solid #FFD700; }
-.card{ background:#132A4A; border:1px solid #FFD700; border-radius:18px; padding:18px; margin:14px; }
-input{ width:100%; padding:13px; margin:7px 0; border-radius:12px; border:2px solid #2A4A73; background:#0A1628; color:#fff; box-sizing:border-box; }
-button{ width:100%; padding:13px; border:none; border-radius:12px; background:linear-gradient(90deg,#FFD700,#FFA500); color:#0A1628; font-weight:900; margin:6px 0; cursor:pointer; }
-.tabBtn{ width:48%; display:inline-block; }
-.tabBtn.active{ background:#fff !important; }
-video{ width:100%; background:#000; border-radius:14px; border:2px solid #FFD700; margin:6px 0; }
-#liveStatus{ display:none; border-radius:12px; padding:14px; margin-top:10px; text-align:center; font-weight:900; }
-.chatBox{ background:#0A1628; border:1px solid #2A4A73; border-radius:12px; padding:10px; height:130px; overflow:auto; font-size:13px; text-align:left; }
-.csBtn{ background:#fff !important; color:#0A1628 !important; border:2px solid #FFD700 !important; }
-.logoutBtn{ background:#FF3B30 !important; color:#fff !important; }
-#welcomePopup{ position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.88); display:none; align-items:center; justify-content:center; z-index:9999; padding:20px; box-sizing:border-box; }
-.welcomeBox{ background:#132A4A; border:3px solid #FFD700; border-radius:22px; padding:28px 22px; text-align:center; max-width:360px; width:100%; }
+@keyframes fadeUp{ from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn{ from{opacity:0} to{opacity:1} }
+@keyframes modalIn{ from{opacity:0;transform:translateY(16px) scale(0.98)} to{opacity:1;transform:translateY(0) scale(1)} }
+@keyframes shimmer{ 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+*{ box-sizing:border-box; }
+body{ background:#0B1220; color:#E8EDF3; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; margin:0; }
+.hd{ background:#0B1220; padding:22px 16px 18px; text-align:center; border-bottom:1px solid #1E2A3F; position:relative; }
+.hd::after{ content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:linear-gradient(90deg,transparent,#C9A227,#C9A227,transparent); background-size:200% 100%; animation:shimmer 3.5s linear infinite; }
+.hd h1{ margin:0; font-size:22px; letter-spacing:3px; font-weight:700; color:#fff; }
+.hd p{ margin:5px 0 0; font-size:11px; letter-spacing:2px; color:#8A97AC; text-transform:uppercase; }
+.topBar{ text-align:center; font-size:12px; padding:10px; background:#101A2E; color:#8A97AC; border-bottom:1px solid #1E2A3F; }
+.card{ background:#111C33; border:1px solid #1E2A3F; border-radius:14px; padding:20px; margin:16px; animation:fadeUp 0.5s ease; box-shadow:0 10px 30px rgba(0,0,0,0.35); }
+h3{ color:#fff; font-size:16px; margin:0 0 12px; font-weight:600; letter-spacing:0.3px; }
+input{ width:100%; padding:12px 14px; margin:8px 0; border-radius:10px; border:1px solid #2A3A5A; background:#0B1220; color:#fff; font-size:14px; outline:none; transition:0.2s; }
+input:focus{ border-color:#C9A227; }
+input::placeholder{ color:#6B7A90; }
+button{ width:100%; padding:12px; border:none; border-radius:10px; background:#C9A227; color:#0B1220; font-weight:700; font-size:14px; margin:8px 0; cursor:pointer; transition:0.2s; }
+button:hover{ background:#D8B83A; transform:translateY(-1px); }
+button:active{ transform:translateY(0); }
+.tabBtn{ width:48%; display:inline-block; background:#0B1220 !important; color:#8A97AC !important; border:1px solid #1E2A3F !important; }
+.tabBtn.active{ background:#fff !important; color:#0B1220 !important; border-color:#fff !important; }
+video{ width:100%; background:#000; border-radius:12px; border:1px solid #1E2A3F; margin:8px 0; animation:fadeIn 0.4s ease; }
+#liveStatus{ display:none; border-radius:10px; padding:12px; margin-top:10px; text-align:center; font-weight:600; font-size:13px; animation:fadeUp 0.4s ease; }
+.chatBox{ background:#0B1220; border:1px solid #1E2A3F; border-radius:10px; padding:12px; height:140px; overflow:auto; font-size:13px; line-height:1.5; }
+.csBtn{ background:#0B1220 !important; color:#fff !important; border:1px solid #C9A227 !important; }
+.logoutBtn{ background:#2A3A5A !important; color:#fff !important; }
+#welcomePopup{ position:fixed; inset:0; background:rgba(5,8,16,0.88); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; z-index:9999; padding:20px; }
+.welcomeBox{ background:#111C33; border:1px solid #2A3A5A; border-radius:16px; padding:28px 22px; text-align:center; max-width:380px; width:100%; animation:modalIn 0.35s ease; box-shadow:0 20px 50px rgba(0,0,0,0.5); }
+.welcomeBox h1{ color:#fff; font-size:22px; letter-spacing:2px; margin:12px 0 6px; }
+.welcomeBox p{ color:#8A97AC; font-size:13px; line-height:1.5; margin:8px 0; }
 </style>
 </head>
 <body>
-<div id="welcomePopup"><div class="welcomeBox"><div style="font-size:48px">🎥</div><h1 style="color:#FFD700;margin:10px 0;font-size:28px">WELCOME TO<br>QRS ZOOM</h1><p id="welcomeName" style="color:#fff;font-weight:900"></p><p style="color:#B0C4D8;font-size:14px">To continue click OKAY</p><button onclick="closeWelcome()" style="font-size:18px;padding:16px">OKAY ✅</button></div></div>
-<div class="hd">QRS ZOOM - CLIENT</div>
-<div class="topBar"><span id="connStatus" style="color:#FFD700">Checking Database Backend...</span> <span id="userLabel" style="color:#00FF88"></span><br><button onclick="location.reload()" id="retryBtn" style="display:none;width:auto;padding:5px 12px;font-size:11px;margin-top:4px">🔄 CLICK TO RETRY CONNECTION</button></div>
+<div id="welcomePopup"><div class="welcomeBox"><div style="width:52px;height:52px;background:#C9A227;border-radius:14px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:24px">🎥</div><h1>WELCOME TO<br>QRS ZOOM</h1><p id="welcomeName" style="color:#fff;font-weight:600"></p><p>To continue, please click OKAY to enter the meeting room.</p><button onclick="closeWelcome()" style="font-size:15px">OKAY</button></div></div>
+<div class="hd"><h1>QRS ZOOM</h1><p>Professional Video Conferencing</p></div>
+<div class="topBar"><span id="connStatus">Checking Database Backend...</span> <span id="userLabel" style="color:#C9A227"></span><br><button onclick="location.reload()" id="retryBtn" style="display:none;width:auto;padding:6px 14px;font-size:12px;margin-top:6px;background:#1E2A3F;color:#fff">Retry Connection</button></div>
 <div id="authBox" class="card">
   <div style="text-align:center"><button class="tabBtn active" id="btnReg" onclick="showTab('reg')">REGISTER</button><button class="tabBtn" id="btnLogin" onclick="showTab('login')">LOGIN</button></div>
-  <div id="regForm"><h3 style="color:#FFD700">Create Account</h3><input id="regName" placeholder="Full Name"><input id="regUser" placeholder="Username"><input id="regPass" type="password" placeholder="Password"><button onclick="registerAccount()">REGISTER</button><p id="regMsg" style="text-align:center"></p><div id="liveStatus"></div></div>
-  <div id="loginForm" style="display:none"><h3 style="color:#FFD700">Login</h3><input id="loginUser" placeholder="Username"><input id="loginPass" type="password" placeholder="Password"><button onclick="loginAccount()">LOGIN</button><p id="loginMsg" style="color:#FF6B6B"></p></div>
-  <hr style="border:1px solid #2A4A73;margin:15px 0">
-  <button class="csBtn" onclick="toggleCS()">💬 CUSTOMER SERVICE - Chat si Owner</button>
-  <div id="csArea" style="display:none"><p style="font-size:12px;color:#B0C4D8;text-align:center">Kahit hindi ka pa approved, pwede ka mag-chat dito.</p><div id="csChat" class="chatBox"></div><input id="csName" placeholder="Name mo"><input id="csInput" placeholder="Type message mo kay Owner..."><button onclick="sendCSGuest()">SEND TO OWNER</button></div>
+  <div id="regForm"><h3 style="margin-top:16px">Create Account</h3><input id="regName" placeholder="Full Name"><input id="regUser" placeholder="Username"><input id="regPass" type="password" placeholder="Password"><button onclick="registerAccount()">Create Account</button><p id="regMsg" style="text-align:center;font-size:13px;color:#8A97AC"></p><div id="liveStatus"></div></div>
+  <div id="loginForm" style="display:none"><h3 style="margin-top:16px">Sign In</h3><input id="loginUser" placeholder="Username"><input id="loginPass" type="password" placeholder="Password"><button onclick="loginAccount()">Sign In</button><p id="loginMsg" style="color:#FF6B6B;font-size:13px"></p></div>
+  <hr style="border:1px solid #1E2A3F;margin:18px 0">
+  <button class="csBtn" onclick="toggleCS()">Customer Services</button>
+  <div id="csArea" style="display:none"><p style="font-size:12px;color:#8A97AC;text-align:center">You can contact Customer Services even before approval.</p><div id="csChat" class="chatBox"></div><input id="csName" placeholder="Your Name"><input id="csInput" placeholder="Type your message to Customer Services..."><button onclick="sendCSGuest()">Send Message</button></div>
 </div>
-<div id="roomBox" style="display:none"><h3 id="roomTitle" style="text-align:center;color:#FFD700"></h3><p style="text-align:center;font-size:13px">Video Call - Clients Only</p><div id="videos"></div><div style="padding:0 14px"><button onclick="toggleMic()" id="micBtn">MUTE MIC</button><button onclick="toggleCam()" id="camBtn">OFF CAM</button><button class="logoutBtn" onclick="logoutNow()">🚪 LOGOUT</button></div></div>
+<div id="roomBox" style="display:none"><h3 id="roomTitle" style="text-align:center;color:#fff;margin-top:18px"></h3><p style="text-align:center;font-size:12px;color:#8A97AC">Video Call — Clients Only</p><div id="videos" style="padding:0 14px"></div><div style="padding:0 14px 20px"><button onclick="toggleMic()" id="micBtn">Mute Mic</button><button onclick="toggleCam()" id="camBtn">Turn Off Camera</button><button class="logoutBtn" onclick="logoutNow()">Log Out</button></div></div>
 <script>
 var firebaseConfig = { apiKey: "AIzaSyBE9H6qOhpFQrQemDj_hQvsX43EaWvHVdE", authDomain: "qrs-zoom.firebaseapp.com", databaseURL: "https://qrs-zoom-default-rtdb.firebaseio.com", projectId: "qrs-zoom", storageBucket: "qrs-zoom.firebasestorage.app", messagingSenderId: "344528298051", appId: "1:344528298051:web:f3a4ee229228ea6967f4f6" };
 try{ firebase.initializeApp(firebaseConfig); }catch(e){}
@@ -44,35 +59,18 @@ var db = firebase.database();
 var myUser="", myName="", myStream=null, micOn=true, camOn=true, isConnected=false;
 function closeWelcome(){ document.getElementById('welcomePopup').style.display='none'; if(!myStream) startVideo(); }
 function logoutNow(){ if(myUser) db.ref('room_users/'+myUser).remove(); if(myStream) myStream.getTracks().forEach(t=>t.stop()); location.reload(); }
-// AYOS NA CONNECTION - HINDI NA MA-STOCK
-db.ref('.info/connected').on('value', function(s){
-  isConnected = s.val();
-  if(s.val()){
-    document.getElementById('connStatus').innerText = "✅ Connected to Database Backend";
-    document.getElementById('connStatus').style.color = "#00FF88";
-    document.getElementById('retryBtn').style.display='none';
-  } else {
-    document.getElementById('connStatus').innerText = "❌ NOT Connected to Database Backend";
-    document.getElementById('connStatus').style.color = "#FF6B6B";
-  }
-});
-// PAG 5 SECONDS HINDI PA RIN CONNECTED, PAKITA YUNG RETRY BUTTON
-setTimeout(function(){
-  if(!isConnected){
-    document.getElementById('connStatus').innerText = "⚠️ Mahina connection - Click RETRY sa baba";
-    document.getElementById('retryBtn').style.display='inline-block';
-  }
-}, 5000);
+db.ref('.info/connected').on('value', function(s){ isConnected = s.val(); if(s.val()){ document.getElementById('connStatus').innerText = "● Connected to Database Backend"; document.getElementById('connStatus').style.color = "#34C759"; document.getElementById('retryBtn').style.display='none'; } else { document.getElementById('connStatus').innerText = "● Not Connected to Database Backend"; document.getElementById('connStatus').style.color = "#FF6B6B"; } });
+setTimeout(function(){ if(!isConnected){ document.getElementById('connStatus').innerText = "Connection slow — Click Retry below"; document.getElementById('retryBtn').style.display='inline-block'; } }, 5000);
 function showTab(t){ document.getElementById('regForm').style.display=t==='reg'?'block':'none'; document.getElementById('loginForm').style.display=t==='login'?'block':'none'; document.getElementById('btnReg').className='tabBtn'+(t==='reg'?' active':''); document.getElementById('btnLogin').className='tabBtn'+(t==='login'?' active':''); }
 function toggleCS(){ var a=document.getElementById('csArea'); a.style.display=a.style.display==='none'?'block':'none'; if(a.style.display==='block') loadCS(); }
-function sendCSGuest(){ var name=document.getElementById('csName').value.trim(), msg=document.getElementById('csInput').value.trim(); if(!name){ alert("Lagay mo muna name mo!"); return; } if(!msg) return; db.ref('customer_service').push({from:name,name:name,message:msg,who:'client',time:new Date().toLocaleTimeString()}); document.getElementById('csInput').value=""; }
-function loadCS(){ db.ref('customer_service').on('value', snap=>{ var html=""; snap.forEach(c=>{ var m=c.val(); html+="<div><b>"+(m.who==='owner'?'👑 OWNER':m.name)+":</b> "+m.message+"</div>"; }); var b=document.getElementById('csChat'); b.innerHTML=html; b.scrollTop=9999; }); }
-function registerAccount(){ if(!isConnected){ alert("Hindi pa connected sa Database Backend, hintay ka 2 seconds tapos try mo ulit. Kung ayaw pa rin, pindot mo RETRY sa taas."); return; } var name=document.getElementById('regName').value.trim(), user=document.getElementById('regUser').value.trim().toLowerCase(), pass=document.getElementById('regPass').value.trim(); var msg=document.getElementById('regMsg'), live=document.getElementById('liveStatus'); if(!name||!user||!pass){ msg.innerText="Fill up mo lahat!"; return; } db.ref('accounts/'+user).once('value', snap=>{ if(snap.exists()){ msg.innerText="May ganyang username na!"; return; } db.ref('accounts/'+user).set({name:name,username:user,password:pass,status:'pending',time:new Date().toLocaleTimeString()}).then(()=>{ msg.innerText="✅ Na-register ka na!"; live.style.display='block'; live.style.background='#FFD700'; live.style.color='#000'; live.innerText="⏳ Waiting for approval ni Owner..."; db.ref('accounts/'+user).on('value', s2=>{ var a=s2.val(); if(!a) return; if(a.status==='approved'){ live.style.background='#00FF88'; live.innerText="✅ APPROVED KA NA!"; setTimeout(()=>{ showTab('login'); document.getElementById('loginUser').value=user; },1000); } if(a.status==='denied'){ live.style.background='#FF3B30'; live.style.color='#fff'; live.innerText="❌ NA-DECLINE KA NI OWNER."; } if(a.status==='banned'){ live.style.background='#FF3B30'; live.style.color='#fff'; live.innerText="🚫 Naka-BAN ka."; } }); }); }); }
-function loginAccount(){ if(!isConnected){ alert("Hindi pa connected, pindot mo RETRY sa taas muna!"); return; } var user=document.getElementById('loginUser').value.trim().toLowerCase(), pass=document.getElementById('loginPass').value.trim(); db.ref('accounts/'+user).once('value', snap=>{ var acc=snap.val(); if(!acc){ document.getElementById('loginMsg').innerText="Walang ganyang account!"; return; } if(acc.password!==pass){ document.getElementById('loginMsg').innerText="Mali password!"; return; } if(acc.status==='pending'){ document.getElementById('loginMsg').innerText="⏳ Pending pa."; return; } if(acc.status==='denied'){ document.getElementById('loginMsg').innerText="❌ Na-DENY ka."; return; } if(acc.status==='banned'){ document.getElementById('loginMsg').innerText="🚫 Naka-BAN ka!"; return; } if(acc.status==='kicked'){ document.getElementById('loginMsg').innerText="Na-KICK ka!"; return; } if(acc.status==='approved'){ myUser=user; myName=acc.name; document.getElementById('userLabel').innerText=" | Logged in as: "+acc.name; document.getElementById('authBox').style.display='none'; document.getElementById('roomBox').style.display='block'; document.getElementById('roomTitle').innerText="Welcome, "+acc.name+"!"; document.getElementById('welcomeName').innerText="Hello, "+acc.name+"!"; document.getElementById('welcomePopup').style.display='flex'; listenKick(); } }); }
-function listenKick(){ db.ref('accounts/'+myUser).on('value', snap=>{ var a=snap.val(); if(!a) return; if(a.status==='kicked'){ alert("Na-KICK ka ni Owner!"); location.reload(); } if(a.status==='banned'){ alert("Na-BAN ka!"); location.reload(); } if(a.status==='denied'){ alert("Na-DECLINE ka!"); location.reload(); } }); }
-function startVideo(){ navigator.mediaDevices.getUserMedia({video:true,audio:true}).then(s=>{ myStream=s; var v=document.createElement('video'); v.autoplay=true; v.muted=true; v.playsInline=true; v.srcObject=s; var label=document.createElement('p'); label.innerText="YOU - "+myName; label.style.textAlign="center"; label.style.color="#FFD700"; document.getElementById('videos').appendChild(label); document.getElementById('videos').appendChild(v); db.ref('room_users/'+myUser).set({name:myName,online:true}); db.ref('room_users/'+myUser).onDisconnect().remove(); db.ref('room_users').on('value', snap=>{ var names=[]; snap.forEach(c=>{ if(c.key!==myUser) names.push(c.val().name); }); var ex=document.getElementById('othersLabel'); if(!ex){ ex=document.createElement('p'); ex.id='othersLabel'; ex.style.textAlign='center'; document.getElementById('videos').appendChild(ex); } ex.innerText = names.length ? "Kasama mo: "+names.join(", ") : "Ikaw pa lang mag-isa, hintayin mo ibang Clients."; }); }).catch(e=>{ alert("Allow mo camera/mic!"); }); }
-function toggleMic(){ micOn=!micOn; myStream.getAudioTracks().forEach(t=>t.enabled=micOn); document.getElementById('micBtn').innerText=micOn?"MUTE MIC":"UNMUTE MIC"; }
-function toggleCam(){ camOn=!camOn; myStream.getVideoTracks().forEach(t=>t.enabled=camOn); document.getElementById('camBtn').innerText=camOn?"OFF CAM":"ON CAM"; }
+function sendCSGuest(){ var name=document.getElementById('csName').value.trim(), msg=document.getElementById('csInput').value.trim(); if(!name){ alert("Please enter your name."); return; } if(!msg) return; db.ref('customer_service').push({from:name,name:name,message:msg,who:'client',time:new Date().toLocaleTimeString()}); document.getElementById('csInput').value=""; }
+function loadCS(){ db.ref('customer_service').on('value', snap=>{ var html=""; snap.forEach(c=>{ var m=c.val(); html+="<div style='padding:6px 0;border-bottom:1px solid #1E2A3F'><b>"+(m.who==='owner'?'Customer Services':m.name)+":</b> "+m.message+"</div>"; }); var b=document.getElementById('csChat'); b.innerHTML=html || "No messages yet."; b.scrollTop=9999; }); }
+function registerAccount(){ if(!isConnected){ alert("Not connected yet. Please wait a moment and try again."); return; } var name=document.getElementById('regName').value.trim(), user=document.getElementById('regUser').value.trim().toLowerCase(), pass=document.getElementById('regPass').value.trim(); var msg=document.getElementById('regMsg'), live=document.getElementById('liveStatus'); if(!name||!user||!pass){ msg.innerText="Please fill in all fields."; return; } db.ref('accounts/'+user).once('value', snap=>{ if(snap.exists()){ msg.innerText="Username already exists."; return; } db.ref('accounts/'+user).set({name:name,username:user,password:pass,status:'pending',time:new Date().toLocaleTimeString()}).then(()=>{ msg.innerText="Account created successfully."; live.style.display='block'; live.style.background='#C9A227'; live.style.color='#0B1220'; live.innerText="Waiting for approval from Owner..."; db.ref('accounts/'+user).on('value', s2=>{ var a=s2.val(); if(!a) return; if(a.status==='approved'){ live.style.background='#34C759'; live.style.color='#fff'; live.innerText="Approved. You can now sign in."; setTimeout(()=>{ showTab('login'); document.getElementById('loginUser').value=user; },1000); } if(a.status==='denied'){ live.style.background='#FF3B30'; live.style.color='#fff'; live.innerText="Your request was declined."; } if(a.status==='banned'){ live.style.background='#FF3B30'; live.style.color='#fff'; live.innerText="Your account is banned."; } }); }); }); }
+function loginAccount(){ if(!isConnected){ alert("Not connected yet. Click Retry above."); return; } var user=document.getElementById('loginUser').value.trim().toLowerCase(), pass=document.getElementById('loginPass').value.trim(); db.ref('accounts/'+user).once('value', snap=>{ var acc=snap.val(); if(!acc){ document.getElementById('loginMsg').innerText="Account not found."; return; } if(acc.password!==pass){ document.getElementById('loginMsg').innerText="Incorrect password."; return; } if(acc.status==='pending'){ document.getElementById('loginMsg').innerText="Your account is still pending."; return; } if(acc.status==='denied'){ document.getElementById('loginMsg').innerText="Your request was declined."; return; } if(acc.status==='banned'){ document.getElementById('loginMsg').innerText="Your account is banned."; return; } if(acc.status==='kicked'){ document.getElementById('loginMsg').innerText="You were removed."; return; } if(acc.status==='approved'){ myUser=user; myName=acc.name; document.getElementById('userLabel').innerText=" | "+acc.name; document.getElementById('authBox').style.display='none'; document.getElementById('roomBox').style.display='block'; document.getElementById('roomTitle').innerText="Welcome, "+acc.name; document.getElementById('welcomeName').innerText="Hello, "+acc.name; document.getElementById('welcomePopup').style.display='flex'; listenKick(); } }); }
+function listenKick(){ db.ref('accounts/'+myUser).on('value', snap=>{ var a=snap.val(); if(!a) return; if(a.status==='kicked'){ alert("You were removed by Owner."); location.reload(); } if(a.status==='banned'){ alert("You were banned."); location.reload(); } if(a.status==='denied'){ alert("Your request was declined."); location.reload(); } }); }
+function startVideo(){ navigator.mediaDevices.getUserMedia({video:true,audio:true}).then(s=>{ myStream=s; var v=document.createElement('video'); v.autoplay=true; v.muted=true; v.playsInline=true; v.srcObject=s; var label=document.createElement('p'); label.innerText="YOU — "+myName; label.style.textAlign="center"; label.style.color="#C9A227"; label.style.fontSize="12px"; document.getElementById('videos').appendChild(label); document.getElementById('videos').appendChild(v); db.ref('room_users/'+myUser).set({name:myName,online:true}); db.ref('room_users/'+myUser).onDisconnect().remove(); db.ref('room_users').on('value', snap=>{ var names=[]; snap.forEach(c=>{ if(c.key!==myUser) names.push(c.val().name); }); var ex=document.getElementById('othersLabel'); if(!ex){ ex=document.createElement('p'); ex.id='othersLabel'; ex.style.textAlign='center'; ex.style.fontSize='12px'; ex.style.color='#8A97AC'; document.getElementById('videos').appendChild(ex); } ex.innerText = names.length ? "Participants: "+names.join(", ") : "You are the only participant. Waiting for others."; }); }).catch(e=>{ alert("Please allow camera and microphone."); }); }
+function toggleMic(){ micOn=!micOn; myStream.getAudioTracks().forEach(t=>t.enabled=micOn); document.getElementById('micBtn').innerText=micOn?"Mute Mic":"Unmute Mic"; }
+function toggleCam(){ camOn=!camOn; myStream.getVideoTracks().forEach(t=>t.enabled=camOn); document.getElementById('camBtn').innerText=camOn?"Turn Off Camera":"Turn On Camera"; }
 </script>
 </body>
 </html>
